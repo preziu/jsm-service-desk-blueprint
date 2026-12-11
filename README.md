@@ -1,5 +1,7 @@
 # JSM Service Desk Blueprint
 
+![tests](https://github.com/preziu/jsm-service-desk-blueprint/actions/workflows/tests.yml/badge.svg)
+
 A practical blueprint for running an **internal IT service desk on Jira Service Management (Cloud)** in a company of roughly 100–300 people, with a small IT team.
 
 It covers the parts that decide whether a service desk actually works day to day: what people can ask for, how requests reach the team, how the queue is triaged, which SLAs make sense, which automations remove manual work, and how the service is reviewed and kept healthy.
