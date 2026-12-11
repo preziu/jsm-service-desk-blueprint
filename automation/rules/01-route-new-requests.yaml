@@ -1,0 +1,36 @@
+# Readable spec of a JSM automation rule. Rebuild it in Project settings > Automation.
+name: "01 Route new requests"
+owner: IT team lead
+why: >
+  Requests with a predictable owner should not wait for the daily review.
+  People changes go to IT Administration, software and licence requests to
+  Tech Support. Problems stay unassigned so triage sets priority first.
+
+trigger:
+  type: Work item created
+
+actions:
+  - if:
+      condition: "Request Type is one of: New starter, Role change, Leaver"
+    then:
+      - action: Assign work item
+        method: Balanced workload
+        from: group "it-administration"
+      - action: Edit work item fields
+        note: Copy the date from the form into Due date, so the "People changes this week" queue can sort by it.
+        fields:
+          Due date: >-
+            {{#if(issue."Start date")}}{{issue."Start date"}}{{/}}{{#if(issue."Effective date")}}{{issue."Effective date"}}{{/}}{{#if(issue."Last working day")}}{{issue."Last working day"}}{{/}}
+  - else_if:
+      condition: "Request Type is one of: Request software or a licence, Request equipment, Return or replace equipment"
+    then:
+      - action: Assign work item
+        method: Balanced workload
+        from: group "it-tech-support"
+  - else:
+      - action: Do nothing
+        note: Report a problem, access and questions are assigned in triage.
+
+notes:
+  - Balanced workload assigns to the group member with the fewest open work items.
+  - Keep group membership up to date when someone is on leave for longer.

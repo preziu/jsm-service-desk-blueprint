@@ -1,0 +1,35 @@
+# Readable spec of a JSM automation rule. Rebuild it in Project settings > Automation.
+name: "06 Leaver checklist"
+owner: IT Administration
+why: >
+  Offboarding has many small steps with security impact. Creating them as
+  sub-tasks with the last working day as the due date means none are skipped
+  and progress is visible.
+
+trigger:
+  type: Work item created
+
+conditions:
+  - type: Work item fields condition
+    field: Request Type
+    operator: equals
+    value: Leaver
+
+actions:
+  - action: Create sub-tasks
+    due_date: "{{issue.duedate}}"
+    sub_tasks:
+      - "Schedule account suspension at the end of the last working day"
+      - "Transfer files, mailbox and calendar ownership to the handover person"
+      - "Revoke sessions, MFA devices and app passwords"
+      - "Remove from groups, shared drives and Slack channels"
+      - "Reclaim SaaS licences"
+      - "Recover devices; lock and wipe through MDM after return"
+      - "Update the asset inventory"
+      - "Confirm completion to the manager"
+  - action: Add comment
+    visibility: Internal note
+    comment: "Offboarding checklist created. Last working day: {{issue.duedate.format(\"dd.MM.yyyy\")}}."
+
+notes:
+  - The full checklist with details lives in templates/offboarding-checklist.md.

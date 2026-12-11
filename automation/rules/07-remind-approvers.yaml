@@ -1,0 +1,26 @@
+# Readable spec of a JSM automation rule. Rebuild it in Project settings > Automation.
+name: "07 Remind approvers"
+owner: IT team lead
+why: >
+  Requests waiting for approval are invisible to the approver unless they open
+  their email. A daily reminder on working days keeps approvals moving without
+  the team chasing people by hand.
+
+trigger:
+  type: Scheduled
+  schedule: "Every weekday at 09:30 (cron: 0 30 9 ? * MON-FRI)"
+  jql: 'project = IT AND status = "Waiting for approval" AND updated <= -1d'
+
+actions:
+  - action: Send email
+    to: Approvers (field)
+    subject: "Approval needed: {{issue.key}} {{issue.summary}}"
+    body: >
+      {{issue.reporter.displayName}} is waiting for your approval on
+      "{{issue.summary}}". You can approve or decline here: {{issue.url}}
+  - action: Add comment
+    visibility: Internal note
+    comment: "Approval reminder sent."
+
+notes:
+  - After three reminders, the daily queue review escalates to the approver's manager.

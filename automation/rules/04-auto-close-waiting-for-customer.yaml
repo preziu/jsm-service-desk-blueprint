@@ -1,0 +1,27 @@
+# Readable spec of a JSM automation rule. Rebuild it in Project settings > Automation.
+name: "04 Auto-close silent requests"
+owner: IT team lead
+why: >
+  Requests waiting for the employee's answer for five days are usually solved
+  or no longer needed. Closing them keeps the queue honest; the comment tells
+  the employee how to reopen.
+
+trigger:
+  type: Scheduled
+  schedule: "Every weekday at 08:00 (cron: 0 0 8 ? * MON-FRI)"
+  jql: 'project = IT AND status = "Waiting for customer" AND updated <= -5d'
+  only_changed_since_last_run: false
+
+actions:
+  - action: Add comment
+    visibility: Reply to customer
+    comment: >
+      Hi {{issue.reporter.displayName}}, we haven't heard back from you, so we're
+      closing this request. If you still need help, just reply here and it will
+      come back to our queue.
+  - action: Transition work item
+    to: Resolved
+    resolution: Done
+
+notes:
+  - Rule 05 moves the request back to the queue if the employee replies.

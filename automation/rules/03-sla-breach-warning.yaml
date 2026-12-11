@@ -1,0 +1,35 @@
+# Readable spec of a JSM automation rule. Rebuild it in Project settings > Automation.
+name: "03 Warn before an SLA breach"
+owner: IT team lead
+why: >
+  A warning before the breach is worth more than a red number in the monthly
+  report. The team gets time to reply or re-prioritise.
+
+trigger:
+  type: SLA threshold breached
+  sla: Time to first response
+  threshold: Will breach in the next 30 minutes
+
+actions:
+  - action: Send Slack message
+    channel: "#it-team"
+    message: >
+      :hourglass: {{issue.key}} "{{issue.summary}}" will miss first response in 30 min.
+      Priority: {{issue.priority.name}} · Assignee: {{issue.assignee.displayName|unassigned}} · {{issue.url}}
+
+second_rule:
+  name: "03b Warn before a resolution breach"
+  trigger:
+    type: SLA threshold breached
+    sla: Time to resolution
+    threshold: Will breach in the next 1 hour
+  actions:
+    - action: Send Slack message
+      channel: "#it-team"
+      message: >
+        :hourglass: {{issue.key}} "{{issue.summary}}" will miss resolution in 1 h.
+        Assignee: {{issue.assignee.displayName|unassigned}} · {{issue.url}}
+
+notes:
+  - The Slack action uses an incoming webhook for the team channel.
+  - Thresholds are business time from the SLA calendar.

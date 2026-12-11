@@ -1,0 +1,38 @@
+# Readable spec of a JSM automation rule. Rebuild it in Project settings > Automation.
+name: "05 Reopen on customer reply"
+owner: IT team lead
+why: >
+  A reply from the employee should put the request back in front of the team,
+  whether it was waiting for them or already resolved.
+
+trigger:
+  type: Work item commented
+
+conditions:
+  - type: Advanced compare condition
+    first_value: "{{comment.internal}}"
+    operator: equals
+    second_value: "false"
+  - type: User condition
+    user: Initiator
+    check: is not in project role "Service Desk Team"
+  - type: Work item fields condition
+    field: Status
+    operator: is one of
+    value: [Waiting for customer, Resolved]
+
+actions:
+  - action: Transition work item
+    to: Waiting for support
+  - if:
+      condition: "Status was Resolved"
+    then:
+      - action: Edit work item fields
+        fields:
+          Resolution: (clear)
+      - action: Add comment
+        visibility: Internal note
+        comment: "Reopened by the customer's reply."
+
+notes:
+  - Requests resolved more than 14 days ago are better raised as new requests; add "updated >= -14d" as a JQL condition if needed.

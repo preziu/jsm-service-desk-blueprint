@@ -1,0 +1,46 @@
+# Readable spec of a JSM automation rule. Rebuild it in Project settings > Automation.
+name: "02 Set priority from impact and urgency"
+owner: IT team lead
+why: >
+  Priority follows the matrix in docs/02-queues-and-triage.md instead of
+  being chosen by the reporter. The team can still change it in triage.
+
+trigger:
+  type: Work item created
+
+conditions:
+  - type: Work item fields condition
+    field: Request Type
+    operator: equals
+    value: Report a problem
+
+# Form fields (single selects):
+#   "Affected scope": Whole company or a key system | A team | One person
+#   "Can you keep working?": No, I can't work | Yes, with a workaround | Yes, it's not blocking
+
+actions:
+  - action: Create lookup table
+    name: matrix
+    rows:
+      "Whole company or a key system|No, I can't work": Highest
+      "Whole company or a key system|Yes, with a workaround": High
+      "Whole company or a key system|Yes, it's not blocking": Medium
+      "A team|No, I can't work": High
+      "A team|Yes, with a workaround": Medium
+      "A team|Yes, it's not blocking": Low
+      "One person|No, I can't work": Medium
+      "One person|Yes, with a workaround": Low
+      "One person|Yes, it's not blocking": Low
+  - action: Edit work item fields
+    fields:
+      Priority: "{{matrix.get(issue.\"Affected scope\".value.concat(\"|\").concat(issue.\"Can you keep working?\".value))}}"
+  - if:
+      condition: "Priority equals Highest"
+    then:
+      - action: Send Slack message
+        channel: "#it-team"
+        message: ":rotating_light: Highest priority: {{issue.key}} {{issue.summary}} — {{issue.url}}"
+
+notes:
+  - If a select field is empty, the lookup returns nothing and the priority stays at the default (Medium).
+  - Where lookup tables are not available, the same matrix works as nine If/else blocks.
