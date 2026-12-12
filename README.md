@@ -82,7 +82,7 @@ Start with the service catalog and the priority matrix, because queues, SLAs and
 
 ## Author
 
-Przemysław Ferkaluk, IT Operations & Technical Support Manager. [LinkedIn](https://www.linkedin.com/in/przemys%C5%82aw-ferkaluk-211904328/)
+Przemek Ferkaluk, IT Operations & Technical Support Manager. [LinkedIn](https://www.linkedin.com/in/przemys%C5%82aw-ferkaluk-211904328/)
 
 ## License
 
